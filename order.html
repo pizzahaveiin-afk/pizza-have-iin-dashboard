@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Order · Have iin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#f3f1ea;--ink:#1d1d1d;--mute:#6b6b63;--line:#dcd9cf;--acc:#f2b705;--red:#c9331f;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+header{background:var(--acc);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;font-weight:800;font-size:20px;display:flex;justify-content:space-between}
+button,input,textarea{font:inherit;color:inherit}button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;position:sticky;top:0;background:var(--bg)}.cats button{white-space:nowrap}.cats .on{background:var(--ink);color:#fff}
+.it{background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 16px 10px;padding:12px}.r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.m{color:var(--mute);font-size:14px}.sz{display:flex;gap:6px;margin-top:10px}.sz button{flex:1}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.go{width:100%;background:var(--red);color:#fff;border-color:var(--red);font-weight:700;padding:14px}
+.ov{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px;padding-bottom:40px}
+.in{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin:4px 0 12px}
+.q{display:flex;align-items:center;gap:10px}.q button{padding:4px 12px}.tot{font-size:22px;font-weight:800;display:flex;justify-content:space-between;margin:12px 0}
+.msg{padding:40px 20px;text-align:center}
+</style></head><body>
+<header><span>Have iin</span><span id="tb"></span></header><div id="app"></div>
+<script>
+const Q=new URLSearchParams(location.search),SZ=["Small","Medium","Large"],R=n=>"₹"+n,$=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let T=(Q.get("t")||"").replace(/\D/g,"").slice(0,3),M=null,cat="",cart=[],pick=null,open=0,done=0,err="",nm="",nt="",busy=0,fail="";
+fetch("/api/menu").then(r=>r.ok?r.json():Promise.reject()).then(m=>{M=m;cat=Object.keys(m)[0];draw()}).catch(()=>{fail="The menu is not available right now. Please ask our staff to take your order.";draw()});
+const tot=()=>cart.reduce((a,i)=>a+i.p*i.q,0),cnt=()=>cart.reduce((a,i)=>a+i.q,0);
+function add(n,sz,p){const f=cart.find(i=>i.n===n&&i.sz===sz);f?f.q++:cart.push({n,sz,p,q:1});pick=null;draw()}
+function draw(){$("#tb").textContent=T?"Table "+T:"";const a=$("#app");
+if(fail)return a.innerHTML=`<p class="msg">${fail}</p>`;
+if(done)return a.innerHTML=`<div class="msg"><h2>Order sent!</h2><p>Thank you. Our staff will confirm your order and it will be prepared shortly.</p><button onclick="cart=[];done=0;open=0;draw()">Order more</button></div>`;
+if(!M)return a.innerHTML=`<p class="msg">Loading menu…</p>`;
+if(open)return a.innerHTML=`<div class="ov"><button data-a="back">← Back to menu</button><h2>Your order</h2>${cart.map((i,x)=>`<div class="r" style="padding:8px 0;border-bottom:1px solid var(--line)"><div><b>${E(i.n)}</b><div class="m">${E(i.sz)} ${R(i.p)}</div></div><div class="q"><button data-a="dec" data-i="${x}">−</button>${i.q}<button data-a="inc" data-i="${x}">+</button></div></div>`).join("")}<div class="tot"><span>Total</span><span>${R(tot())}</span></div><p class="m">Offers and discounts are applied on your final bill.</p>${T?"":`<label>Table number<input class="in" data-f="T" inputmode="numeric" value="${E(T)}"></label>`}<label>Your name (optional)<input class="in" data-f="nm" value="${E(nm)}"></label><label>Note for the kitchen (optional)<input class="in" data-f="nt" value="${E(nt)}"></label><p style="color:var(--red)">${err}</p><button class="go" data-a="send" ${busy?"disabled":""}>${busy?"Sending…":"Place order"}</button></div>`;
+const L=M[cat]||[];
+a.innerHTML=`<div class="cats">${Object.keys(M).map(c=>`<button data-a="cat" data-c="${E(c)}" class="${c===cat?"on":""}">${E(c)}</button>`).join("")}</div>${L.map((m,i)=>{const pz=Array.isArray(m[1]);return `<div class="it"><div class="r"><div><b>${E(m[0])}</b><div class="m">${pz?"from "+R(m[1][0]):R(m[1])}</div></div><button data-a="add" data-i="${i}">Add</button></div>${pick===i?`<div class="sz">${SZ.map((z,j)=>`<button data-a="sz" data-i="${i}" data-j="${j}">${z}<br>${R(m[1][j])}</button>`).join("")}</div>`:""}</div>`}).join("")}${cnt()?`<div class="bar"><button class="go" data-a="rev">Review order · ${cnt()} items · ${R(tot())}</button></div>`:""}`}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const d=b.dataset,m=M&&M[cat];
+if(d.a==="cat"){cat=d.c;pick=null}
+else if(d.a==="add"){const x=m[+d.i];if(Array.isArray(x[1]))pick=pick===+d.i?null:+d.i;else return add(x[0],"",x[1])}
+else if(d.a==="sz"){const x=m[+d.i];return add(x[0],SZ[+d.j],x[1][+d.j])}
+else if(d.a==="rev"){open=1;err=""}else if(d.a==="back")open=0;
+else if(d.a==="inc")cart[+d.i].q++;else if(d.a==="dec"){if(--cart[+d.i].q<1)cart.splice(+d.i,1);if(!cart.length)open=0}
+else if(d.a==="send"){if(!T){err="Please enter your table number.";return draw()}busy=1;err="";draw();
+fetch("/api/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({table:T,name:nm,note:nt,items:cart.map(i=>({n:i.n,sz:i.sz,q:i.q}))})}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||"Could not send");done=1})).catch(x=>{err=x.message}).finally(()=>{busy=0;draw()});return}
+draw()});
+document.addEventListener("input",e=>{const f=e.target.dataset.f;if(f==="T")T=e.target.value.replace(/\D/g,"").slice(0,3);if(f==="nm")nm=e.target.value;if(f==="nt")nt=e.target.value});
+draw();
+</script></body></html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Have iin POS</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f2b705"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ea;--panel:#fff;--ink:#1d1d1d;--mute:#6b6b63;--line:#dcd9cf;--acc:#f2b705;--onacc:#241c00;--red:#c9331f;--grn:#2b7a4b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161512;--panel:#222019;--ink:#f1eee4;--mute:#a29e90;--line:#38352b;--red:#ee6a55;--grn:#5cc48a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161512;--panel:#222019;--ink:#f1eee4;--mute:#a29e90;--line:#38352b;--red:#ee6a55;--grn:#5cc48a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--acc);color:var(--onacc);flex-wrap:wrap}
+header h1{margin:0 auto 0 0;font-size:20px;font-weight:800}
+header button,header a{background:transparent;color:var(--onacc);border:1px solid transparent;border-radius:10px;padding:8px 12px;font-weight:600;text-decoration:none}
+header .on{background:var(--onacc);color:var(--acc)}
+.tables{display:flex;gap:8px;overflow-x:auto;padding:12px 16px}
+.tables button{min-width:58px;font-weight:600}
+.tables .occ{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.tables .rdy{outline:3px solid var(--grn)}
+.tables .sel{box-shadow:0 0 0 3px var(--ink)}
+.wrap{display:grid;gap:16px;padding:0 16px 24px;grid-template-columns:1fr}
+@media(min-width:900px){.wrap.order{grid-template-columns:1fr 360px}}
+.cats{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.cats button{white-space:nowrap}.cats .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid button{text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.mute{color:var(--mute);font-size:13px}.tag{color:var(--grn);font-size:12px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{margin:0 0 8px;font-size:18px}
+.line{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 0;border-top:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:8px;grid-column:1/3}.qty button{padding:2px 12px}
+.row{display:flex;justify-content:space-between;padding:3px 0}
+.total{font-size:22px;font-weight:800;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.full{grid-column:1/4}
+.pri{background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+.alt{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .card{width:100%;max-width:400px}
+.opts{display:grid;gap:8px;margin:8px 0 14px}.opts button{display:flex;justify-content:space-between}
+.big{font-size:28px;font-weight:800}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+/* Kitchen display: always dark, large type, read from a distance */
+#kds{--bg:#0d0f0e;--panel:#1a1d1b;--ink:#f4f4ef;--mute:#9da39e;--line:#2d322f;--red:#ff6b55;--grn:#5cc48a;color-scheme:dark;background:var(--bg);color:var(--ink);min-height:100vh}
+#kds .top{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+#kds .top h1{margin:0 auto 0 0;font-size:26px;font-weight:800}
+#kds .top a{color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:16px;padding:16px 20px;overflow-x:auto}
+.col h2{font-size:20px;display:flex;justify-content:space-between;color:var(--mute)}
+.k{background:var(--panel);border-radius:14px;margin-bottom:12px;border-left:10px solid var(--grn);overflow:hidden}
+.k.amber{border-color:var(--acc)}.k.red{border-color:var(--red)}
+.k .hd{display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px 4px}
+.k .hd b{font-size:30px}.k .hd span{font-size:20px;font-weight:600}
+.k ul{list-style:none;margin:0;padding:4px 14px 10px;font-size:22px}
+.k li small{display:block;color:var(--mute);font-size:15px}
+.k button{width:100%;border-radius:0;border:0;border-top:1px solid var(--line);padding:16px;font-size:20px;font-weight:700;background:#262a28;color:var(--ink)}
+.k button.go{background:var(--acc);color:var(--onacc)}
+.in{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.pr{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:8px}.pr label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}.pr .in{width:96px}.pp{display:flex;flex-direction:column;gap:6px}.pp .bg{flex-direction:row;align-items:center;gap:6px}.pp .bg input{width:auto}
+@page{size:80mm auto;margin:2mm}
+@media print{#pos,#kds{display:none!important}.noprint{display:none!important}body{background:#fff}.modal{position:static;background:none;padding:0}.modal .card{background:#fff;color:#000;border:0;max-width:320px;margin:0 auto}.mute{color:#444}}
+</style></head>
+<body>
+<div id="pos"><header><h1>Have iin POS</h1><nav id="nav" style="display:flex;gap:6px"></nav></header>
+<div class="tables" id="tables"></div><div id="main"></div></div>
+<div id="kds" hidden></div>
+<div id="modal"></div>
+<script>
+const P=(l,pr,b)=>l.map(n=>[n,pr,b||"000"]);
+let MENU={
+"Single topping":[...P(["Double Cheese Margherita","Onion & Cheese","Capsicum & Cheese","Tomato & Cheese","Corn & Cheese","Paneer & Cheese"],[90,180,210]),["Pocket pizza (small)",45]],
+"Double topping":P(["Have iin Vegi Special","Have iin Spicy","Have iin Classic","Have iin Classic Paneer","Have iin Corn Paneer"],[140,190,240],"110"),
+"Triple topping":P(["Country Special","Paneer Spicy","Mexican","Paneer Delight","Grilled Mushroom"],[155,230,280],"110"),
+"Four topping":P(["Farm House","Vegi Delight","Italian Tango","Veg Exotica","Spicy Treat"],[220,280,320],"110"),
+"Special":P(["Tandoori Paneer","Makhni Paneer","Achari Paneer"],[230,280,320],"110"),
+"Signature":P(["Full Loaded"],[240,340,410],"110"),
+"Burger":[["Aloo Tikki Burger",65],["Classic Burger",75],["Double Decker Burger",85],["Paneer Burger",80]],
+"Garlic bread":[["Simple Garlic Bread",50],["Corn Garlic Bread",60],["Jalapino Garlic Bread",70,1],["Spicy Garlic Bread",60],["Paneer Onion Garlic Bread",70,1],["Cheese Stuff Garlic Bread",80,1]],
+"Sandwich":[["Green Sandwich",50],["Corn Sandwich",50],["Masala Sandwich",70,1],["Paneer Sandwich",70,1],["Cheese Sandwich",70,1],["Club Sandwich",75],["Club Masala Sandwich",85]],
+"Fries":[["Salted Fries",55],["Peri Peri Fries",65],["Cheesy Fries",75]],
+"Coffee & shakes":[["Cold Coffee",45],["Cold Coffee with Ice cream",65],["Chocolate Shake",60],["Butterscotch Shake",65],["Hide & Seek Shake",75],["Oreo Shake",75],["Bourbon Shake",75],["Kit Kat Shake",85],["Strawberry Shake",60],["Pineapple Shake",65],["Orange Shake",60],["Black Currant Shake",70],["Special Rabdi Shake",80]],
+"Mojito":[["Blue Mojito",60],["Strawberry Mojito",60],["Mint Mojito",50],["Green Apple Mojito",60],["Watermelon Mojito",60],["Cucumber Mojito",60],["Cumin Mojito",65],["Pineapple Mojito",50],["Orange Mojito",50],["Black Currant Mojito",60]],
+"Cake":[["Chocolava Cake",60]]};
+const SZ=["Small","Medium","Large"];
+let S={tables:{},kitchen:[],sales:[],cur:1,cat:"Single topping",view:"order",seq:1,menu:MENU,offers:{bogo:true,free:[]},meta:{},on:1,bn:1};
+const load=()=>{try{const v=localStorage.getItem("haveiin");if(v)S=Object.assign(S,JSON.parse(v))}catch(e){}for(let i=1;i<=12;i++)if(!S.tables[i])S.tables[i]=[];MENU=S.menu;if(!S.offers.combos)S.offers.combos=[{id:1,on:true,when:[{cat:"Triple topping",sz:""},{cat:"Signature",sz:"Small"}],give:["Cheese Sandwich"]},{id:2,on:true,when:[{cat:"Triple topping",sz:""},{cat:"Special",sz:"Medium"}],give:["Corn Garlic Bread"]},{id:3,on:true,when:[{cat:"Signature",sz:"Medium"}],give:["Cheese Sandwich","Chocolava Cake"]}];const sp=MENU.Special;if(sp&&!MENU.Signature){const x=sp.findIndex(m=>/Signature/.test(m[0]));if(x>=0)MENU.Signature=sp.splice(x,1)}};
+load();
+let M=null;
+const $=s=>document.querySelector(s),R=n=>"₹"+n;
+const save=()=>{try{localStorage.setItem("haveiin",JSON.stringify(S))}catch(e){}};
+const isK=()=>location.hash==="#kds";
+const lab=k=>{const m=S.meta[k];return m?(m.type==="del"?"Delivery ":"Takeaway ")+k.slice(2)+(m.name?" · "+m.name:""):"Table "+k},feeOf=k=>(S.meta[k]&&S.meta[k].fee)||0,infoOf=k=>{const m=S.meta[k];return m?`<div class="mute">${[m.phone,m.addr].filter(Boolean).join(" · ")}</div>`:""};
+const BOGO_PIZZA_CATS=["Single topping","Double topping","Triple topping","Four topping","Special","Signature"];
+const isBogoPizza=i=>!!(i&&!i.fr&&i.b&&i.sz&&BOGO_PIZZA_CATS.includes(i.c));
+function bogoDetails(L){
+ if(!S.offers.bogo)return{discount:0,free:{}};
+ const groups={},free={};let discount=0;
+ L.forEach((i,index)=>{if(!isBogoPizza(i))return;const size=i.sz||"";(groups[size]||(groups[size]=[]));for(let n=0;n<i.q;n++)groups[size].push({index,price:Number(i.p)||0})});
+ Object.values(groups).forEach(units=>{units.sort((a,b)=>b.price-a.price||a.index-b.index);for(let n=0;n+1<units.length;n+=2){const cheaper=units[n+1];free[cheaper.index]=(free[cheaper.index]||0)+1;discount+=cheaper.price}});
+ return{discount,free};
+}
+const bogoOf=L=>bogoDetails(L).discount;
+function sync(L){for(let x=L.length-1;x>=0;x--)if(L[x].fr&&!L[x].sent)L.splice(x,1);const sp=L.reduce((a,i)=>a+i.p*i.q,0)-bogoOf(L),nd={};S.offers.free.filter(r=>r.on&&sp>=r.min).forEach(r=>nd[r.id+"|"+r.item]=[r.id,r.item,1]);(S.offers.combos||[]).filter(c=>c.on).forEach(c=>{const q=L.filter(i=>!i.fr&&c.when.some(w=>w.cat===i.c&&(!w.sz||w.sz===i.sz))).reduce((a,i)=>a+i.q,0);if(q)c.give.forEach(g=>nd["c"+c.id+"|"+g]=["c"+c.id,g,q])});Object.values(nd).forEach(([r,n,q])=>{const s=L.filter(i=>i.fr&&i.r===r&&i.n===n).reduce((a,i)=>a+i.q,0);if(q>s)L.push({k:"fr"+r+n,n,sz:"",p:0,q:q-s,fr:1,r,sent:false})})}
+function add(n,sz,p,b){const L=S.tables[S.cur],k=n+sz,f=L.find(i=>!i.sent&&i.k===k);f?f.q++:L.push({k,n,sz,p,q:1,b,c:S.cat,sent:false})}
+function send(){const L=S.tables[S.cur],nw=L.filter(i=>!i.sent);if(!nw.length)return;S.kitchen.push({id:(S.dev||"d")+"."+S.seq++,table:S.cur,label:lab(S.cur),t:Date.now(),st:"new",items:nw.map(i=>({n:i.n,q:i.q,d:[i.sz,i.fr?"Free":""].filter(Boolean).join(" · ")}))});nw.forEach(i=>i.sent=true)}
+function pay(m){const L=S.tables[S.cur];if(!L.length)return;send();const bd=bogoDetails(L),r={t:Date.now(),table:S.cur,label:lab(S.cur),type:isNaN(S.cur)?S.meta[S.cur].type:"dine",total:L.reduce((a,i)=>a+i.p*i.q,0)-bd.discount+feeOf(S.cur),m,paid:m,no:S.bn++,bogo:bd.discount,fee:feeOf(S.cur),meta:S.meta[S.cur]||null,items:L.map((i,index)=>({n:i.n,q:i.q,p:i.p,sz:i.sz,fr:i.fr,bogoFree:bd.free[index]||0}))};S.sales.push(r);if(isNaN(S.cur)){delete S.tables[S.cur];delete S.meta[S.cur];S.cur=1}else S.tables[S.cur]=[];M={receipt:r}}
+function render(){
+if(!MENU[S.cat])S.cat=Object.keys(MENU)[0];
+const k=isK();$("#pos").hidden=k;$("#kds").hidden=!k;
+if(k)$("#kds").innerHTML=kdsV();else{
+$("#nav").innerHTML=[["order","Order"],["menu","Menu"],["offers","Offers"],["sales","Sales"],["online","Sync"+(PEND.length?" ("+PEND.length+")":"")]].map(([v,l])=>`<button data-a="tab" data-v="${v}" class="${S.view===v?"on":""}">${l}</button>`).join("")+`<a href="#kds" target="_blank" rel="noopener">Kitchen display</a>${window.Android?`<button data-a="pick">Printer</button>`:""}`;
+$("#tables").style.display=S.view==="order"?"flex":"none";
+$("#tables").innerHTML=Object.keys(S.tables).map(i=>`<button data-a="tbl" data-i="${i}" class="${S.tables[i].length?"occ":""} ${S.kitchen.some(x=>x.table==i&&x.st==="ready")?"rdy":""} ${i==S.cur?"sel":""}" aria-label="${lab(i)}">${isNaN(i)?i:"T"+i}</button>`).join("")+`<button class="alt" data-a="newo" data-t="take">+ Takeaway</button><button class="alt" data-a="newo" data-t="del">+ Delivery</button>`;
+$("#main").innerHTML=({order:orderV,sales:salesV,menu:editV,offers:offV,online:onlV}[S.view])();$("#main").firstChild.className="wrap "+S.view}
+$("#modal").innerHTML=M?modalV():"";save()}
+function orderV(){
+const L=S.tables[S.cur],sub=L.reduce((a,i)=>a+i.p*i.q,0),bd=bogoDetails(L),bg=bd.discount;
+const menu=`<div><div class="cats">${Object.keys(MENU).map(c=>`<button data-a="cat" data-c="${c}" class="${S.cat===c?"on":""}">${c}</button>`).join("")}</div><div class="grid">${MENU[S.cat].map((m,i)=>{const pz=Array.isArray(m[1]),b=pz?m[2].includes("1"):m[2];return `<button data-a="item" data-i="${i}"><b>${m[0]}</b><span class="mute">${pz?"from "+R(m[1][0]):R(m[1])}</span>${b?`<span class="tag">Buy 1 get 1</span>`:""}</button>`}).join("")}</div></div>`;
+const lines=L.length?L.map((i,x)=>{const free=bd.free[x]||0;return `<div class="line"><div><b>${i.n}</b><div class="mute">${i.sz}${i.b?" · Buy 1 get 1":""}${free?` · ${free} FREE`:""}</div></div><div>${i.fr?"Free":R(i.p*(i.q-free))}</div>${i.sent||i.fr?`<div class="mute">${i.q} × ${i.sent?"sent to kitchen":"free with this bill"}</div>`:`<div class="qty"><button data-a="dec" data-i="${x}" aria-label="Remove one">−</button>${i.q}<button data-a="inc" data-i="${x}" aria-label="Add one">+</button></div>`}</div>`}).join(""):`<p class="mute">No items yet. Tap a menu item to add it to ${lab(S.cur)}.</p>`;
+return `<div style="display:contents">${menu}<aside class="card"><h2>${lab(S.cur)}</h2>${infoOf(S.cur)}${lines}${bg?`<div class="row"><span>Buy 1 get 1</span><span>−${R(bg)}</span></div>`:""}${feeOf(S.cur)?`<div class="row"><span>Delivery charge</span><span>${R(feeOf(S.cur))}</span></div>`:""}<div class="row total"><span>Total</span><span>${R(sub-bg+feeOf(S.cur))}</span></div><div class="acts"><button class="full" data-a="send">Send to kitchen</button><button class="full" data-a="bill">Print bill</button><div class="mute full">Pay by</div>${["Cash","UPI","Card"].map(m=>`<button class="pri" data-a="pay" data-m="${m}">${m}</button>`).join("")}</div></aside></div>`}
+function kdsV(){
+const open=S.kitchen.filter(x=>x.st!=="done"),C=[["new","New","Start cooking"],["cook","Preparing","Mark ready"],["ready","Ready to serve","Served"]];
+return `<div class="top"><h1>Kitchen</h1><span class="mute">${open.length} open · ${new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</span><a href="#pos">Back to POS</a></div><div class="cols">${C.map(([s,l,btn])=>{const T=open.filter(x=>x.st===s).sort((a,b)=>a.t-b.t);return `<section class="col"><h2><span>${l}</span><span>${T.length}</span></h2>${T.length?T.map(x=>{const m=Math.floor((Date.now()-x.t)/6e4);return `<div class="k ${s==="ready"?"":m>=20?"red":m>=10?"amber":""}"><div class="hd"><b>${x.label||"Table "+x.table}</b><span>${m} min</span></div><ul>${x.items.map(i=>`<li>${i.q} × ${i.n}${i.d?`<small>${i.d}</small>`:""}</li>`).join("")}</ul><button class="${s==="new"?"go":""}" data-a="adv" data-i="${x.id}">${btn}</button></div>`}).join(""):`<p class="mute">Nothing here.</p>`}</section>`}).join("")}</div>`}
+function salesV(){const d=new Date().toDateString(),s=S.sales.filter(x=>new Date(x.t).toDateString()===d),sum=a=>a.reduce((n,x)=>n+x.total,0),top={};s.forEach(x=>x.items.forEach(i=>top[i.n]=(top[i.n]||0)+i.q));const tp=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
+return `<div><div class="stats"><div class="card"><div class="mute">Sales today</div><div class="big">${R(sum(s))}</div></div><div class="card"><div class="mute">Bills paid</div><div class="big">${s.length}</div></div>${["Cash","UPI","Card"].map(m=>`<div class="card"><div class="mute">${m}</div><div class="big">${R(sum(s.filter(x=>x.m===m)))}</div></div>`).join("")}${[["dine","Dine-in"],["take","Takeaway"],["del","Delivery"]].map(([t,l])=>`<div class="card"><div class="mute">${l}</div><div class="big">${R(sum(s.filter(x=>(x.type||"dine")===t)))}</div></div>`).join("")}</div><div class="card" style="margin-top:16px"><h2>Best sellers</h2>${tp.length?tp.map(t=>`<div class="row"><span>${t[0]}</span><span>${t[1]}</span></div>`).join(""):`<p class="mute">No sales yet today.</p>`}</div><div class="card" style="margin-top:16px"><h2>Paid bills</h2>${s.length?s.slice().reverse().map(x=>`<div class="line"><div><b>#${x.no||"-"} · ${x.label||"Table "+x.table}</b><div class="mute">${new Date(x.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} · ${x.m}</div></div><div>${R(x.total)}</div><div class="qty"><button data-a="vb" data-i="${S.sales.indexOf(x)}">View / print</button></div></div>`).join(""):`<p class="mute">No paid bills yet today.</p>`}</div></div>`}
+function editV(){const pz=m=>Array.isArray(m[1]);
+return `<div><div class="cats">${Object.keys(MENU).map(c=>`<button data-a="cat" data-c="${c}" class="${S.cat===c?"on":""}">${c}</button>`).join("")}</div>${MENU[S.cat].map((m,i)=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:8px"><input class="in" data-a="nm" data-i="${i}" value="${m[0]}" aria-label="Item name"><button data-a="del" data-i="${i}">Delete</button></div><div class="pr">${(pz(m)?m[1]:[m[1]]).map((p,j)=>`<div class="pp"><label>${pz(m)?SZ[j]:"Price (₹)"}<input class="in" type="number" min="0" data-a="pr" data-i="${i}" data-j="${j}" value="${p}"></label><label class="bg"><input type="checkbox" data-a="bg" data-i="${i}" data-j="${j}" ${(pz(m)?m[2][j]==="1":m[2])?"checked":""}>Buy 1 get 1</label></div>`).join("")}</div></div>`).join("")}<div class="card" style="margin-bottom:10px"><h2>Add item to ${S.cat}</h2><input class="in" id="an" placeholder="Item name"><div class="pr"><label>Price or Small (₹)<input class="in" id="a0" type="number" min="0"></label><label>Medium<input class="in" id="a1" type="number" min="0"></label><label>Large<input class="in" id="a2" type="number" min="0"></label></div><p class="mute">Fill Medium and Large to make an item with sizes. Leave them empty for one price.</p><div class="acts"><button class="alt full" data-a="additem">Add item</button></div></div><div class="card"><h2>Categories</h2><input class="in" id="ac" placeholder="New category name"><div class="acts"><button class="alt" style="grid-column:1/3" data-a="addcat">Add category</button><button data-a="delcat">Delete ${S.cat}</button></div></div></div>`}
+const billObj=()=>{const L=S.tables[S.cur],bd=bogoDetails(L),bg=bd.discount,fee=feeOf(S.cur);return{label:lab(S.cur),t:Date.now(),meta:S.meta[S.cur]||null,items:L.map((i,index)=>({n:i.n,q:i.q,p:i.p,sz:i.sz,fr:i.fr,bogoFree:bd.free[index]||0})),bogo:bg,fee,total:L.reduce((a,i)=>a+i.p*i.q,0)-bg+fee,paid:null}};
+function billText(o){const W=48,A=s=>String(s).replace(/·/g,"-").replace(/[^\x20-\x7e]/g,""),c=s=>" ".repeat(Math.max(0,(W-s.length)>>1))+s,ln=(a,b)=>a+" ".repeat(Math.max(1,W-a.length-b.length))+b,rs=n=>"Rs."+n,o2=[c("HAVE IIN")];if(o.no)o2.push(c("Bill #"+o.no));o2.push(c(A(o.label||"")),c(A(new Date(o.t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}))));if(o.meta)[o.meta.name,o.meta.phone,o.meta.addr].filter(Boolean).forEach(x=>o2.push(c(A(x))));o2.push("-".repeat(W));(o.items||[]).forEach(i=>{const n=A(i.q+" x "+i.n+(i.sz?" ("+i.sz+")":"")+(i.bogoFree?" ("+i.bogoFree+" FREE)":"")).slice(0,W-12);o2.push(i.p==null?n:ln(n,i.fr?"FREE":rs(i.p*(i.q-(i.bogoFree||0)))))});o2.push("-".repeat(W));if(o.bogo)o2.push(ln("Buy 1 get 1","-"+rs(o.bogo)));if(o.fee)o2.push(ln("Delivery charge",rs(o.fee)));o2.push(ln("TOTAL",rs(o.total)));if(o.paid)o2.push(ln("PAID",A(o.paid)));o2.push("",c("Thank you, visit again!"));return o2.join("\n")}
+function comboCard(){const cs=Object.keys(MENU),nm=[...new Set(Object.values(MENU).flat().map(m=>m[0]))],o=x=>`<option>${x}</option>`,d=w=>w.cat+(w.sz?" ("+w.sz+")":" (any size)");
+return `<div class="card" style="margin-top:12px"><h2>Free items with pizzas</h2><p class="mute">Each matching pizza on a bill adds its free items and sends them to the kitchen.</p>${S.offers.combos.map(c=>`<div class="line"><div>${c.when.map(d).join(" or ")} → free <b>${c.give.join(" + ")}</b></div><button data-a="cbt" data-i="${c.id}" class="${c.on?"alt":""}">${c.on?"On":"Off"}</button><div class="qty"><button data-a="cbd" data-i="${c.id}">Remove</button></div></div>`).join("")}<div class="pr"><label>Pizza type<select class="in" id="cc" style="width:150px">${cs.map(o).join("")}</select></label><label>Size<select class="in" id="cs" style="width:110px"><option value="">Any</option>${SZ.map(o).join("")}</select></label><label>Free item<select class="in" id="c1" style="width:190px">${nm.map(o).join("")}</select></label><label>Second free item<select class="in" id="c2" style="width:190px"><option value="">None</option>${nm.map(o).join("")}</select></label></div><div class="acts"><button class="alt full" data-a="addcombo">Add rule</button></div></div>`}
+function offV(){const nm=[...new Set(Object.values(MENU).flat().map(m=>m[0]))];
+return `<div><div class="card"><h2>Buy 1 get 1</h2><p class="mute">Choose two BOGO-tagged pizzas of the same size. The higher-priced pizza is charged and the lower-priced pizza is free. Different sizes do not pair.</p><button class="${S.offers.bogo?"alt":""}" data-a="bogo">${S.offers.bogo?"On":"Off"}</button></div><div class="card" style="margin-top:12px"><h2>Free item offers</h2>${S.offers.free.length?S.offers.free.map(r=>`<div class="line"><div>Spend ${R(r.min)} or more, get a free <b>${r.item}</b></div><button data-a="frt" data-i="${r.id}" class="${r.on?"alt":""}">${r.on?"On":"Off"}</button><div class="qty"><button data-a="frd" data-i="${r.id}">Remove</button></div></div>`).join(""):`<p class="mute">No free item offers yet.</p>`}<div class="pr"><label>Minimum bill (₹)<input class="in" id="fm" type="number" min="0"></label><label>Free item<select class="in" id="fi" style="width:210px">${nm.map(n=>`<option>${n}</option>`).join("")}</select></label></div><div class="acts"><button class="alt full" data-a="addfree">Add offer</button></div></div>${comboCard()}</div>`}
+function modalV(){if(M.newo){const d=M.newo==="del";return `<div class="modal"><div class="card"><h2>${d?"Delivery":"Takeaway"} order</h2><div style="display:grid;gap:10px;margin:10px 0"><label class="mute" style="display:grid;gap:2px">Customer name<input class="in" id="on"></label><label class="mute" style="display:grid;gap:2px">Phone<input class="in" id="op" type="tel"></label>${d?`<label class="mute" style="display:grid;gap:2px">Address (required)<input class="in" id="oa"></label><label class="mute" style="display:grid;gap:2px">Delivery charge (₹)<input class="in" id="of" type="number" min="0"></label>`:""}</div><div class="acts"><button class="alt full" data-a="mkorder">Start order</button><button class="full" data-a="mx">Cancel</button></div></div></div>`}if(M.bill){const L=S.tables[S.cur],bd=bogoDetails(L),bg=bd.discount,t=L.reduce((a,i)=>a+i.p*i.q,0)-bg+feeOf(S.cur);return `<div class="modal"><div class="card"><h2 style="text-align:center">Have iin</h2><div class="mute" style="text-align:center">${lab(S.cur)} · ${new Date().toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}</div>${infoOf(S.cur)}${L.map((i,index)=>{const free=bd.free[index]||0;return `<div class="row"><span>${i.q} × ${i.n}${i.sz?` (${i.sz})`:""}${free?` · ${free} FREE`:""}</span><span>${i.fr?"Free":R(i.p*(i.q-free))}</span></div>`}).join("")}${bg?`<div class="row"><span>Buy 1 get 1</span><span>−${R(bg)}</span></div>`:""}${feeOf(S.cur)?`<div class="row"><span>Delivery charge</span><span>${R(feeOf(S.cur))}</span></div>`:""}<div class="row total"><span>Total</span><span>${R(t)}</span></div><p class="mute" style="text-align:center">Thank you, visit again!</p><div class="acts noprint">${window.Android?`<button class="alt full" data-a="tprint">Print bill</button>`:`<button class="alt full" data-a="wprint">Print bill</button>`}<button class="full" data-a="mx">Close</button></div></div></div>`}if(M.receipt){const r=M.receipt;return `<div class="modal"><div class="card"><h2 style="text-align:center">Have iin</h2><div class="mute" style="text-align:center">${r.no?"Bill #"+r.no+" · ":""}${r.label||"Table "+r.table} · ${new Date(r.t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}</div>${r.meta?`<div class="mute" style="text-align:center">${[r.meta.name,r.meta.phone,r.meta.addr].filter(Boolean).join(" · ")}</div>`:""}${r.items.map(i=>`<div class="row"><span>${i.q} × ${i.n}${i.sz?` (${i.sz})`:""}${i.bogoFree?` · ${i.bogoFree} FREE`:""}</span><span>${i.p==null?"":i.fr?"Free":R(i.p*(i.q-(i.bogoFree||0)))}</span></div>`).join("")}${r.bogo?`<div class="row"><span>Buy 1 get 1</span><span>−${R(r.bogo)}</span></div>`:""}${r.fee?`<div class="row"><span>Delivery charge</span><span>${R(r.fee)}</span></div>`:""}<div class="row total"><span>Paid · ${r.m}</span><span>${R(r.total)}</span></div><div class="acts noprint">${window.Android?`<button class="alt full" data-a="tprint">Print bill</button>`:`<button class="alt full" data-a="wprint">Print bill</button>`}<button class="full" data-a="mx">Close</button></div></div></div>`}
+return `<div class="modal"><div class="card"><h2>${M.n}</h2><div class="mute">Choose a size</div><div class="opts">${SZ.map((z,i)=>`<button data-a="msz" data-i="${i}"><span>${z}${M.b[i]==="1"?` <span class="tag">Buy 1 get 1</span>`:""}</span><b>${R(M.pr[i])}</b></button>`).join("")}</div><div class="acts"><button class="full" data-a="mx">Cancel</button></div></div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const d=b.dataset,L=S.tables[S.cur];
+switch(d.a){case"tab":S.view=d.v;break;case"tbl":S.cur=isNaN(d.i)?d.i:+d.i;break;case"cat":S.cat=d.c;break;
+case"item":{const m=MENU[S.cat][+d.i];Array.isArray(m[1])?M={n:m[0],pr:m[1],b:m[2]}:add(m[0],"",m[1],!!m[2]);break}
+case"msz":add(M.n,SZ[+d.i],M.pr[+d.i],M.b[+d.i]==="1");M=null;break;case"mx":M=null;break;case"newo":M={newo:d.t};break;
+case"mkorder":{const t=M.newo,k=(t==="del"?"DL":"TA")+(S.on++),g=s=>$("#"+s)?$("#"+s).value.trim():"";if(t==="del"&&!g("oa")){S.on--;break}S.tables[k]=[];S.meta[k]={type:t,name:g("on"),phone:g("op"),addr:g("oa"),fee:+g("of")||0};S.cur=k;M=null;break}
+case"bogo":S.offers.bogo=!S.offers.bogo;break;case"del":MENU[S.cat].splice(+d.i,1);break;
+case"additem":{const n=$("#an").value.trim(),v=[0,1,2].map(j=>+$("#a"+j).value||0);if(!n||!v[0])break;MENU[S.cat].push(v[1]&&v[2]?[n,v,"000"]:[n,v[0]]);break}
+case"addcat":{const n=$("#ac").value.trim();if(n&&!MENU[n]){MENU[n]=[];S.cat=n}break}
+case"delcat":if(Object.keys(MENU).length>1){delete MENU[S.cat];S.cat=Object.keys(MENU)[0]}break;
+case"addfree":{const m=+$("#fm").value;if(m>0)S.offers.free.push({id:Date.now(),min:m,item:$("#fi").value,on:true});break}
+case"frt":{const r=S.offers.free.find(r=>r.id==d.i);r.on=!r.on;break}
+case"frd":S.offers.free=S.offers.free.filter(r=>r.id!=d.i);break;
+case"cbt":{const c=S.offers.combos.find(c=>c.id==d.i);c.on=!c.on;break}
+case"cbd":S.offers.combos=S.offers.combos.filter(c=>c.id!=d.i);break;
+case"addcombo":{const g=[$("#c1").value,$("#c2").value].filter(Boolean);S.offers.combos.push({id:Date.now(),on:true,when:[{cat:$("#cc").value,sz:$("#cs").value}],give:g});break}
+case"vb":M={receipt:S.sales[+d.i]};break;
+case"pick":Android.pickPrinter();break;case"wprint":window.print();break;case"oacc":acceptOrder(d.i);break;case"orej":ack([d.i]);PEND=PEND.filter(x=>x.id!==d.i);break;case"syncnow":ST="Syncing…";render();psync();break;case"osave":S.site=$("#ou").value.trim().replace(/\/+$/,"");FIRST=true;VER=0;SH={};ST="Connecting…";psync();break;
+case"tprint":Android.printText(billText(M.receipt||billObj()));break;
+case"inc":L[+d.i].q++;break;case"dec":L[+d.i].q--;if(L[+d.i].q<1)L.splice(+d.i,1);break;
+case"send":send();break;case"bill":if(L.length)M={bill:1};break;case"pay":pay(d.m);break;
+case"adv":{const t=S.kitchen.find(k=>k.id==d.i);t.st={new:"cook",cook:"ready",ready:"done"}[t.st];break}}
+sync(S.tables[S.cur]);render();kick()});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;if(!d.a)return;const m=MENU[S.cat][+d.i],pz=m&&Array.isArray(m[1]);
+if(d.a==="nm")m[0]=t.value.trim()||m[0];
+if(d.a==="pr"){const v=Math.max(0,+t.value||0);if(pz)m[1][+d.j]=v;else m[1]=v}
+if(d.a==="bg"){if(pz){const a=m[2].split("");a[+d.j]=t.checked?"1":"0";m[2]=a.join("")}else m[2]=t.checked?1:0}
+sync(S.tables[S.cur]);render();kick()});
+let PEND=[],ST="",VER=0,SH={},BUSY=0,FIRST=true,KT,NEWO=0,ACK=new Set();
+if(!S.dev)S.dev=Math.random().toString(36).slice(2,6);
+const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const base=()=>S.site||(/^https?:/.test(location.protocol)?location.origin:"");
+const kick=()=>{clearTimeout(KT);KT=setTimeout(psync,400)};
+async function api(p,o){const r=await fetch(base()+p,Object.assign({headers:{"x-pos-key":S.key||"","content-type":"application/json"}},o));let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||d.message||(r.status===401?"wrong POS key":"error "+r.status));return d}
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),350)}catch(e){}}
+function fieldsOf(){const f={};for(const k in S.tables)f["t:"+k]=JSON.stringify(S.tables[k]);for(const k in S.meta)f["m:"+k]=JSON.stringify(S.meta[k]);S.kitchen.forEach(x=>f["k:"+x.id]=JSON.stringify(x));S.sales.forEach(x=>f["s:"+x.t+"-"+x.table]=JSON.stringify(x));f.menu=JSON.stringify(MENU);f.offers=JSON.stringify(S.offers);f.c=JSON.stringify({seq:S.seq,on:S.on,bn:S.bn});return f}
+function applyRemote(f,v){const x=v==null||v==="null"?null:JSON.parse(v),k=f.slice(2);
+if(f.startsWith("t:")){if(x)S.tables[k]=x;else if(isNaN(k))delete S.tables[k];else S.tables[k]=[]}
+else if(f.startsWith("m:")){if(x)S.meta[k]=x;else delete S.meta[k]}
+else if(f.startsWith("k:")){S.kitchen=S.kitchen.filter(y=>y.id!=k);if(x)S.kitchen.push(x)}
+else if(f.startsWith("s:")){S.sales=S.sales.filter(y=>y.t+"-"+y.table!==k);if(x)S.sales.push(x);S.sales.sort((a,b)=>a.t-b.t)}
+else if(f.startsWith("o:")){const had=PEND.some(o=>o.id===k);PEND=PEND.filter(o=>o.id!==k);if(x&&!ACK.has(k)){PEND.push(x);if(!had)NEWO=1}}
+else if(f==="menu"){if(x)S.menu=MENU=x}
+else if(f==="offers"){if(x){x.combos=x.combos||S.offers.combos;S.offers=x}}
+else if(f==="c"){if(x){S.seq=Math.max(S.seq,x.seq);S.on=Math.max(S.on,x.on);S.bn=Math.max(S.bn,x.bn)}}}
+function refresh(){const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&S.view!=="order")return;render()}
+async function psync(){if(!base()||BUSY)return;BUSY=1;try{
+const cur=fieldsOf(),ch={};
+if(!FIRST){for(const f in cur)if(SH[f]!==cur[f])ch[f]=cur[f];for(const f in SH)if(!(f in cur)&&SH[f]!=="null")ch[f]="null"}
+ACK.forEach(i=>ch["o:"+i]="null");
+const d=await api("/api/sync",{method:"POST",body:JSON.stringify({since:FIRST?0:VER,changes:ch})}),now=fieldsOf(),ap=[];
+for(const f in d.fields){if(now[f]!==cur[f])continue;applyRemote(f,d.fields[f]);ap.push(f)}
+const n2=fieldsOf();for(const f in ch)SH[f]=ch[f];ap.forEach(f=>SH[f]=n2[f]===undefined?"null":n2[f]);
+Object.keys(ch).filter(k=>k.startsWith("o:")).forEach(k=>ACK.delete(k.slice(2)));
+const cut=Date.now()-36e5;S.kitchen=S.kitchen.filter(x=>x.st!=="done"||x.t>cut);
+for(let i=1;i<=12;i++)if(!S.tables[i])S.tables[i]=[];
+VER=d.ver;FIRST=false;const was=ST;ST="Connected, synced";
+if(ap.length||was!==ST){if(NEWO){NEWO=0;beep()}refresh()}
+}catch(e){const s="Not connected: "+e.message;if(ST!==s){ST=s;refresh()}}BUSY=0}
+const ack=ids=>{ids.forEach(i=>ACK.add(i));kick()};
+function acceptOrder(id){const o=PEND.find(x=>x.id===id);if(!o)return;const t=+o.table;if(!S.tables[t])S.tables[t]=[];S.cur=t;const keep=S.cat,bad=[];
+o.items.forEach(i=>{let f=null;for(const c in MENU){const m=MENU[c].find(x=>x[0]===i.n);if(m){f=[c,m];break}}if(!f){bad.push(i.n);return}const c=f[0],m=f[1],pz=Array.isArray(m[1]),x=pz?SZ.indexOf(i.sz):0;if(x<0){bad.push(i.n);return}S.cat=c;for(let k=0;k<i.q;k++)add(m[0],pz?SZ[x]:"",pz?m[1][x]:m[1],pz?m[2][x]==="1":!!m[2])});
+S.cat=keep;sync(S.tables[t]);send();PEND=PEND.filter(x=>x.id!==id);ack([id]);ST=bad.length?"Skipped items not on the menu: "+bad.join(", "):"Connected, synced";S.view="order"}
+function onlV(){const b=base();return `<div><div class="card"><h2>Sync devices and customer QR orders</h2><p class="mute">Status: ${E(ST||"Not set up")}</p><p class="mute">Devices on this website sync automatically. Open the same address on every device. On the Android app, enter the website address below.</p><div class="pr" style="flex-direction:column"><label>Website address<input class="in" id="ou" value="${E(b)}" placeholder="https://your-site.vercel.app" style="width:100%"></label></div><div class="acts"><button class="alt full" data-a="osave">Save and connect</button><button class="full" data-a="syncnow">Sync now</button></div>${b?`<p><a href="${E(b)}/qr.html" target="_blank" rel="noopener">Open QR codes to print</a></p><p class="mute">Kitchen screen link: ${E(b)}/#kds</p>`:""}</div><div class="card" style="margin-top:12px"><h2>New customer orders</h2>${PEND.length?PEND.map(o=>`<div class="line"><div><b>Table ${E(o.table)}</b>${o.name?" · "+E(o.name):""}<div class="mute">${o.items.map(i=>i.q+" × "+E(i.n)+(i.sz?" ("+E(i.sz)+")":"")).join(", ")}${o.note?" — "+E(o.note):""}</div></div><div class="qty"><button class="alt" data-a="oacc" data-i="${E(o.id)}">Accept &amp; send to kitchen</button><button data-a="orej" data-i="${E(o.id)}">Reject</button></div></div>`).join(""):`<p class="mute">No new orders.</p>`}</div></div>`}
+addEventListener("online",()=>{ST="Network restored — syncing…";refresh();kick()});
+addEventListener("offline",()=>{ST="Offline — changes are saved on this device and will sync when reconnected";refresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)kick()});
+setInterval(()=>{if(!document.hidden&&navigator.onLine)psync()},5000);psync();
+addEventListener("hashchange",render);
+addEventListener("storage",e=>{if(e.key==="haveiin"){load();render()}});
+setInterval(()=>{if(isK())render()},30000);
+render();
+</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>

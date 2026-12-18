@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>QR codes · Have iin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+body{margin:0;padding:16px;font:16px/1.4 system-ui,sans-serif;color:#1d1d1d;background:#f3f1ea}
+.f{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:16px}label{display:grid;gap:2px;font-size:13px;color:#6b6b63}input{font:inherit;padding:8px;border:1px solid #dcd9cf;border-radius:8px}button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #dcd9cf;background:#f2b705;font-weight:600;cursor:pointer}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.c{background:#fff;border:2px solid #1d1d1d;border-radius:14px;padding:14px;text-align:center;break-inside:avoid}.c img{width:100%;max-width:180px;image-rendering:pixelated}.c b{display:block;font-size:22px}.c span{color:#6b6b63}
+@media print{.f{display:none}body{background:#fff}.g{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<div class="f"><label>Website address<input id="u" size="34"></label><label>Number of tables<input id="n" type="number" min="1" max="99" value="12" style="width:90px"></label><button id="g">Make QR codes</button><button id="p">Print</button></div>
+<div class="g" id="o"></div>
+<script>
+const $=s=>document.querySelector(s);$("#u").value=location.origin;
+function qr(u){try{const q=qrcode(0,"M");q.addData(u);q.make();return q.createDataURL(6,2)}catch(e){return "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data="+encodeURIComponent(u)}}
+function make(){const b=$("#u").value.trim().replace(/\/+$/,""),n=Math.min(99,+$("#n").value||12);let h=`<div class="c"><img alt="QR" src="${qr(b+"/order.html")}"><b>Scan to order</b><span>You will enter your table number</span></div>`;
+for(let i=1;i<=n;i++)h+=`<div class="c"><img alt="QR for table ${i}" src="${qr(b+"/order.html?t="+i)}"><b>Table ${i}</b><span>Scan to order</span></div>`;$("#o").innerHTML=h}
+$("#g").onclick=make;$("#p").onclick=()=>print();make();
+</script></body></html>
