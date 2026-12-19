@@ -184,7 +184,8 @@ else if(f==="c"){if(x){S.seq=Math.max(S.seq,x.seq);S.on=Math.max(S.on,x.on);S.bn
 function refresh(){const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&S.view!=="order")return;render()}
 async function psync(){if(!base()||BUSY)return;BUSY=1;try{
 const cur=fieldsOf(),ch={};
-if(!FIRST){for(const f in cur)if(SH[f]!==cur[f])ch[f]=cur[f];for(const f in SH)if(!(f in cur)&&SH[f]!=="null")ch[f]="null"}
+if(FIRST){ch.menu=cur.menu}else
+{for(const f in cur)if(SH[f]!==cur[f])ch[f]=cur[f];for(const f in SH)if(!(f in cur)&&SH[f]!=="null")ch[f]="null"}
 ACK.forEach(i=>ch["o:"+i]="null");
 const d=await api("/api/sync",{method:"POST",body:JSON.stringify({since:FIRST?0:VER,changes:ch})}),now=fieldsOf(),ap=[];
 for(const f in d.fields){if(now[f]!==cur[f])continue;applyRemote(f,d.fields[f]);ap.push(f)}
